@@ -1,7 +1,7 @@
 #include "entities.h"
 #include "sprites.h"
 #include "display_ui.h"
-#include <Adafruit_SSD1306.h>
+#include <U8g2lib.h>
 #include <math.h>
 #include <string.h>
 
@@ -269,35 +269,37 @@ void worldUpdate(World& w, const InputState& in, int& lives, int& coins, int& sc
   w.cameraX = target;
 }
 
-static void drawTile(Adafruit_SSD1306& d, Tile t, int sx, int sy) {
+static void drawTile(U8G2& d, Tile t, int sx, int sy) {
   if (sy + TILE <= HUD_H) return;
   switch (t) {
     case T_GROUND:
-      d.drawBitmap(sx, sy, SPR_GROUND, 8, 8, SSD1306_WHITE);
+      drawSprite(d, sx, sy, 8, 8, SPR_GROUND);
       break;
     case T_BRICK:
-      d.drawBitmap(sx, sy, SPR_BRICK, 8, 8, SSD1306_WHITE);
+      drawSprite(d, sx, sy, 8, 8, SPR_BRICK);
       break;
     case T_QBLOCK:
-      d.drawBitmap(sx, sy, SPR_QBLOCK, 8, 8, SSD1306_WHITE);
+      drawSprite(d, sx, sy, 8, 8, SPR_QBLOCK);
       break;
     case T_USED:
-      d.drawBitmap(sx, sy, SPR_USED, 8, 8, SSD1306_WHITE);
+      drawSprite(d, sx, sy, 8, 8, SPR_USED);
       break;
     case T_PIPE:
-      d.drawBitmap(sx, sy, SPR_PIPE, 8, 8, SSD1306_WHITE);
+      drawSprite(d, sx, sy, 8, 8, SPR_PIPE);
       break;
     case T_FLAG:
-      d.drawBitmap(sx, sy, SPR_FLAG, 8, 8, SSD1306_WHITE);
+      drawSprite(d, sx, sy, 8, 8, SPR_FLAG);
       break;
     default:
       break;
   }
 }
 
-void worldRender(Adafruit_SSD1306& d, const World& w) {
+void worldRender(U8G2& d, const World& w) {
   const LevelDef& lvl = *w.level;
   const int cam = w.cameraX;
+
+  d.setDrawColor(1);
 
   const int tx0 = cam / TILE;
   const int tx1 = (cam + SCREEN_W) / TILE;
@@ -317,18 +319,17 @@ void worldRender(Adafruit_SSD1306& d, const World& w) {
     const int sx = (int)c.x - cam;
     const int sy = (int)c.y;
     if (sx > -8 && sx < SCREEN_W) {
-      d.drawBitmap(sx, sy, SPR_COIN, 8, 8, SSD1306_WHITE);
+      drawSprite(d, sx, sy, 8, 8, SPR_COIN);
     }
   }
 
   for (uint8_t i = 0; i < w.enemyCount; ++i) {
     const Enemy& e = w.enemies[i];
-    if (!e.alive && !e.flat) continue;
     if (!e.alive) continue;
     const int sx = (int)e.x - cam;
     const int sy = (int)e.y;
     if (sx > -8 && sx < SCREEN_W) {
-      d.drawBitmap(sx, sy, e.flat ? SPR_GOOMBA_FLAT : SPR_GOOMBA, 8, 8, SSD1306_WHITE);
+      drawSprite(d, sx, sy, 8, 8, e.flat ? SPR_GOOMBA_FLAT : SPR_GOOMBA);
     }
   }
 
@@ -339,6 +340,6 @@ void worldRender(Adafruit_SSD1306& d, const World& w) {
     else if (fabsf(p.vx) > 0.1f) spr = ((p.anim / 4) & 1) ? SPR_MARIO_RUN1 : SPR_MARIO_RUN0;
     const int sx = (int)p.x - cam;
     const int sy = (int)p.y;
-    d.drawBitmap(sx, sy, spr, 8, 12, SSD1306_WHITE);
+    drawSprite(d, sx, sy, 8, 12, spr);
   }
 }

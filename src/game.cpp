@@ -2,8 +2,9 @@
 #include "input.h"
 #include "display_ui.h"
 #include "level.h"
+#include <stdio.h>
 
-void Game::begin(Adafruit_SSD1306& display) {
+void Game::begin(U8G2& display) {
   _d = &display;
   _state = GameState::Title;
   _lives = START_LIVES;
@@ -114,15 +115,18 @@ void Game::update() {
 }
 
 void Game::render() {
-  Adafruit_SSD1306& d = *_d;
-  d.clearDisplay();
+  U8G2& d = *_d;
+  d.clearBuffer();
+  d.setDrawColor(1);
+
+  char scoreBuf[24];
 
   switch (_state) {
     case GameState::Title:
-      drawCenteredText(d, 10, "PIXEL MARIO", 1);
+      drawCenteredText(d, 8, "PIXEL MARIO", 2);
       drawCenteredText(d, 28, "ESP32-S3 OLED", 1);
-      drawCenteredText(d, 44, "S/Enter:Start", 1);
-      drawCenteredText(d, 54, "A D W/Spc", 1);
+      drawCenteredText(d, 42, "S/Enter: Start", 1);
+      drawCenteredText(d, 52, "A D W/Space", 1);
       break;
 
     case GameState::Play:
@@ -131,8 +135,7 @@ void Game::render() {
       worldRender(d, _world);
       drawHud(d, _lives, _coins, _score, _levelIndex + 1);
       if (_state == GameState::Pause) {
-        d.fillRect(28, 24, 72, 16, SSD1306_BLACK);
-        d.drawRect(28, 24, 72, 16, SSD1306_WHITE);
+        drawPanel(d, 28, 24, 72, 16);
         drawCenteredText(d, 28, "PAUSE", 1);
       }
       if (_state == GameState::Dead) {
@@ -143,26 +146,25 @@ void Game::render() {
     case GameState::Clear:
       worldRender(d, _world);
       drawHud(d, _lives, _coins, _score, _levelIndex + 1);
-      d.fillRect(20, 20, 88, 24, SSD1306_BLACK);
-      d.drawRect(20, 20, 88, 24, SSD1306_WHITE);
+      drawPanel(d, 20, 20, 88, 24);
       drawCenteredText(d, 24, "STAGE CLEAR", 1);
       drawCenteredText(d, 34, "NICE!", 1);
       break;
 
     case GameState::GameOver:
-      drawCenteredText(d, 16, "GAME OVER", 1);
-      d.setCursor(28, 36);
-      d.printf("SCORE %05d", _score % 100000);
+      drawCenteredText(d, 16, "GAME OVER", 2);
+      snprintf(scoreBuf, sizeof(scoreBuf), "SCORE %05d", _score % 100000);
+      drawCenteredText(d, 36, scoreBuf, 1);
       drawCenteredText(d, 52, "S: TITLE", 1);
       break;
 
     case GameState::AllClear:
-      drawCenteredText(d, 12, "ALL CLEAR!", 1);
-      d.setCursor(28, 32);
-      d.printf("SCORE %05d", _score % 100000);
+      drawCenteredText(d, 12, "ALL CLEAR!", 2);
+      snprintf(scoreBuf, sizeof(scoreBuf), "SCORE %05d", _score % 100000);
+      drawCenteredText(d, 32, scoreBuf, 1);
       drawCenteredText(d, 48, "S: TITLE", 1);
       break;
   }
 
-  d.display();
+  d.sendBuffer();
 }

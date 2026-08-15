@@ -15,9 +15,13 @@ void inputBegin() {
 void inputUpdate() {
   const uint32_t now = millis();
   g_in.jumpPressed = false;
+  g_in.spacePressed = false;
   g_in.pausePressed = false;
   g_in.restartPressed = false;
   g_in.startPressed = false;
+  g_in.menu1Pressed = false;
+  g_in.menu2Pressed = false;
+  g_in.backPressed = false;
 
   while (Serial.available() > 0) {
     int c = Serial.read();
@@ -32,9 +36,12 @@ void inputUpdate() {
         g_lastRight = now;
         break;
       case 'w':
-      case ' ':
       case 'j':
         g_lastJump = now;
+        break;
+      case ' ':
+        g_lastJump = now;
+        g_in.spacePressed = true;
         break;
       case 'p':
         g_in.pausePressed = true;
@@ -46,6 +53,16 @@ void inputUpdate() {
       case '\n':
       case '\r':
         g_in.startPressed = true;
+        break;
+      case '1':
+        g_in.menu1Pressed = true;
+        break;
+      case '2':
+        g_in.menu2Pressed = true;
+        break;
+      case '0':
+      case 'q':
+        g_in.backPressed = true;
         break;
       default:
         break;

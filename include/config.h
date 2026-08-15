@@ -1,6 +1,6 @@
 #pragma once
 
-// Pins & display (docs/PIXEL_MARIO_DESIGN.md §1, §15)
+// Pins & display — SH1106 128x64 via U8g2 (SDA=8, SCL=9)
 static const int PIN_SDA = 8;
 static const int PIN_SCL = 9;
 static const uint8_t OLED_I2C_ADDR = 0x3C;

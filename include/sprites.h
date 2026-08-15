@@ -1,7 +1,7 @@
 #pragma once
 #include <Arduino.h>
 
-// 1-bit bitmaps, MSB left. Width must be multiple of 8 for drawBitmap.
+// 1-bit bitmaps, MSB left. Width multiple of 8 — for U8g2 drawBitmap.
 
 // Mario 8x12 — stand
 static const uint8_t PROGMEM SPR_MARIO_STAND[] = {

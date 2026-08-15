@@ -1,5 +1,5 @@
 #pragma once
-#include <Adafruit_SSD1306.h>
+#include <U8g2lib.h>
 #include "entities.h"
 
 enum class GameState : uint8_t {
@@ -14,7 +14,7 @@ enum class GameState : uint8_t {
 
 class Game {
  public:
-  void begin(Adafruit_SSD1306& display);
+  void begin(U8G2& display);
   void update();
   void render();
 
@@ -23,7 +23,7 @@ class Game {
   void loadLevel(uint8_t idx);
   void onPlayerDied();
 
-  Adafruit_SSD1306* _d = nullptr;
+  U8G2* _d = nullptr;
   GameState _state = GameState::Title;
   World _world{};
   uint8_t _levelIndex = 0;

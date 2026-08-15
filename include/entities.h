@@ -42,4 +42,4 @@ struct World {
 void worldLoad(World& w, const LevelDef& lvl);
 void worldUpdate(World& w, const InputState& in, int& lives, int& coins, int& score,
                  bool& died, bool& cleared, bool& coinFromBlock);
-void worldRender(class Adafruit_SSD1306& d, const World& w);
+void worldRender(class U8G2& d, const World& w);
